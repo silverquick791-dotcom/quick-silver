@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOULO — This Song Is Literally You</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#09090f;color:#fff;min-height:100vh;}
+.app{max-width:460px;margin:0 auto;padding:1.5rem 1rem 3rem;}
+.logo{text-align:center;padding:1.2rem 0 1.8rem;}
+.logo-name{font-size:32px;font-weight:700;letter-spacing:-1px;color:#fff;}
+.logo-name span{color:#a78bfa;}
+.logo-line{font-size:12px;color:#4b5563;margin-top:4px;letter-spacing:1px;}
+.progress-bar{width:100%;height:2px;background:#1a1a2e;border-radius:2px;margin-bottom:2rem;}
+.progress-fill{height:100%;background:#7c3aed;border-radius:2px;transition:width 0.5s ease;}
+.screen{display:none;animation:fadeUp 0.3s ease;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.step-tag{font-size:10px;letter-spacing:2px;color:#4b5563;text-transform:uppercase;margin-bottom:8px;}
+.step-title{font-size:22px;font-weight:600;line-height:1.3;margin-bottom:5px;}
+.step-reassure{font-size:13px;color:#6b7280;margin-bottom:1.5rem;font-style:italic;}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+.card-grid.three{grid-template-columns:1fr 1fr 1fr;}
+.vcard{background:#111120;border:1.5px solid #1e1e30;border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;text-align:left;}
+.vcard:hover{border-color:#6d28d9;background:#16132a;}
+.vcard.selected{background:#1e1040;border-color:#a78bfa;}
+.vcard-title{font-size:14px;font-weight:500;color:#e2e8f0;margin-bottom:3px;line-height:1.3;}
+.vcard-sub{font-size:12px;color:#4b5563;line-height:1.4;}
+.vcard.selected .vcard-title{color:#c4b5fd;}
+.vcard.selected .vcard-sub{color:#7c3aed;}
+.slider-section{margin-bottom:1.5rem;}
+.slider-top{display:flex;justify-content:space-between;font-size:12px;color:#4b5563;margin-bottom:8px;}
+.slider-val{font-size:13px;color:#a78bfa;font-weight:500;text-align:center;margin-top:6px;}
+input[type=range]{width:100%;accent-color:#a78bfa;cursor:pointer;}
+.btn-next{width:100%;padding:14px;background:#7c3aed;border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;}
+.btn-next:hover{background:#6d28d9;}
+.btn-next:disabled{background:#1e1040;color:#4b5563;cursor:not-allowed;}
+.btn-back{width:100%;padding:11px;background:transparent;border:1.5px solid #1e1e30;border-radius:12px;color:#6b7280;font-size:14px;cursor:pointer;margin-top:10px;transition:all 0.2s;}
+.btn-back:hover{border-color:#4b5563;color:#9ca3af;}
+.gen-screen{text-align:center;padding:5rem 1rem;}
+.gen-rings{position:relative;width:80px;height:80px;margin:0 auto 2rem;}
+.gen-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;}
+.gen-ring-1{border-top-color:#a78bfa;animation:spin 1.2s linear infinite;}
+.gen-ring-2{inset:8px;border-top-color:#7c3aed;animation:spin 0.9s linear infinite reverse;}
+.gen-ring-3{inset:16px;border-top-color:#6d28d9;animation:spin 1.5s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.gen-title{font-size:20px;font-weight:600;color:#fff;margin-bottom:8px;}
+.gen-sub{font-size:13px;color:#4b5563;}
+.result-hero{background:linear-gradient(145deg,#0f0a1e,#1a0f2e);border:1.5px solid #3b1fa8;border-radius:20px;padding:1.5rem;margin-bottom:12px;position:relative;overflow:hidden;}
+.hero-glow{position:absolute;top:-40px;right:-40px;width:150px;height:150px;background:#7c3aed18;border-radius:50%;}
+.song-badge{display:inline-block;background:#2d1b69;color:#a78bfa;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:6px;margin-bottom:14px;}
+.song-title{font-size:30px;font-weight:700;line-height:1.2;margin-bottom:5px;color:#fff;}
+.song-genre{font-size:12px;color:#7c3aed;margin-bottom:14px;letter-spacing:0.5px;}
+.identity-pill{background:#1e1040;border:1.5px solid #3b1fa8;border-radius:10px;padding:11px 14px;font-size:13px;color:#c4b5fd;font-style:italic;margin-bottom:16px;line-height:1.5;}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.tag{background:#0f0f1e;border:1px solid #1e1e30;border-radius:8px;padding:4px 10px;font-size:12px;color:#6b7280;}
+.vibes{display:flex;gap:8px;}
+.vibe-pill{flex:1;background:#0a0a14;border:1px solid #1a1a2e;border-radius:10px;padding:12px 6px;text-align:center;}
+.vibe-pct{font-size:22px;font-weight:700;color:#a78bfa;}
+.vibe-name{font-size:11px;color:#4b5563;margin-top:3px;}
+.section-box{background:#0a0a14;border:1px solid #111120;border-radius:12px;padding:1rem 1.1rem;margin-bottom:10px;}
+.section-label{font-size:10px;letter-spacing:2px;color:#374151;text-transform:uppercase;margin-bottom:10px;}
+.section-text{font-size:14px;color:#d1d5db;line-height:2;white-space:pre-line;}
+.identity-card{background:#0c0818;border:1.5px solid #3b1fa8;border-radius:20px;padding:1.5rem;margin-bottom:1.25rem;position:relative;overflow:hidden;}
+.ic-accent{position:absolute;bottom:-30px;left:-30px;width:100px;height:100px;background:#7c3aed0d;border-radius:50%;}
+.ic-accent2{position:absolute;top:-20px;right:20px;width:60px;height:60px;background:#a78bfa08;border-radius:50%;}
+.ic-top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;}
+.ic-brand{font-size:16px;font-weight:700;color:#a78bfa;letter-spacing:-0.5px;}
+.ic-stamp{font-size:9px;color:#4b5563;letter-spacing:2px;text-transform:uppercase;border:1px solid #2d1b69;padding:3px 8px;border-radius:5px;}
+.ic-divider{height:1px;background:linear-gradient(to right,#3b1fa8,transparent);margin-bottom:1.25rem;}
+.ic-song-title{font-size:24px;font-weight:700;color:#fff;margin-bottom:4px;line-height:1.2;}
+.ic-genre{font-size:11px;color:#7c3aed;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.ic-bio{font-size:13px;color:#9ca3af;font-style:italic;margin-bottom:14px;line-height:1.5;}
+.ic-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;}
+.ic-tag{background:#1e1040;color:#a78bfa;font-size:11px;padding:3px 9px;border-radius:6px;letter-spacing:0.3px;}
+.ic-stats{display:flex;gap:8px;margin-bottom:14px;}
+.ic-stat{flex:1;text-align:center;background:#0f0a1e;border:1px solid #2d1b69;border-radius:8px;padding:8px 4px;}
+.ic-stat-pct{font-size:16px;font-weight:700;color:#a78bfa;}
+.ic-stat-name{font-size:10px;color:#4b5563;margin-top:2px;}
+.ic-footer{display:flex;justify-content:space-between;align-items:center;}
+.ic-footer-brand{font-size:11px;color:#374151;letter-spacing:1px;}
+.ic-footer-dot{width:4px;height:4px;border-radius:50%;background:#3b1fa8;}
+.btn-primary{width:100%;padding:14px;background:#7c3aed;border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;margin-bottom:0;}
+.btn-primary:hover{background:#6d28d9;}
+.btn-ghost{width:100%;padding:11px;background:transparent;border:1.5px solid #1e1e30;border-radius:12px;color:#6b7280;font-size:14px;cursor:pointer;margin-top:10px;transition:all 0.2s;}
+.btn-ghost:hover{border-color:#4b5563;color:#9ca3af;}
+.section-gap{height:1rem;}
+
+/* PLAYER */
+.player-card{background:#0c0818;border:1.5px solid #3b1fa8;border-radius:20px;padding:1.5rem;margin-bottom:12px;position:relative;overflow:hidden;}
+.player-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:200px;height:200px;background:#7c3aed0a;border-radius:50%;pointer-events:none;}
+.player-top{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;}
+.player-info{flex:1;}
+.player-song{font-size:17px;font-weight:700;color:#fff;margin-bottom:3px;}
+.player-genre{font-size:12px;color:#7c3aed;letter-spacing:0.5px;}
+.vocal-profile{display:inline-flex;align-items:center;gap:6px;background:#1e1040;border:1px solid #3b1fa8;border-radius:8px;padding:6px 12px;margin-bottom:1.25rem;}
+.vocal-dot{width:7px;height:7px;border-radius:50%;background:#a78bfa;animation:vdot 1.5s ease-in-out infinite;}
+@keyframes vdot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.7);}}
+.vocal-label{font-size:12px;color:#c4b5fd;letter-spacing:0.3px;}
+.play-btn-wrap{display:flex;justify-content:center;margin-bottom:1.25rem;}
+.play-btn{width:68px;height:68px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;background:#7c3aed;transition:transform 0.15s;}
+.play-btn:hover{transform:scale(1.06);}
+.play-btn:active{transform:scale(0.96);}
+.play-btn-ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid #a78bfa44;animation:ringpulse 2s ease-in-out infinite;}
+.play-btn-ring2{position:absolute;inset:-13px;border-radius:50%;border:1.5px solid #a78bfa22;animation:ringpulse 2s ease-in-out infinite 0.4s;}
+@keyframes ringpulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.3;transform:scale(1.08);}}
+.play-icon{width:0;height:0;border-style:solid;border-width:10px 0 10px 18px;border-color:transparent transparent transparent #fff;margin-left:4px;transition:all 0.15s;}
+.pause-icon{display:flex;gap:4px;align-items:center;}
+.pause-bar{width:4px;height:18px;background:#fff;border-radius:2px;}
+.progress-track{width:100%;height:4px;background:#1e1e30;border-radius:4px;cursor:pointer;margin-bottom:8px;position:relative;}
+.progress-played{height:100%;background:linear-gradient(to right,#7c3aed,#a78bfa);border-radius:4px;width:0%;transition:width 0.5s linear;pointer-events:none;}
+.progress-thumb{position:absolute;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:#a78bfa;left:0%;transition:left 0.5s linear;pointer-events:none;}
+.time-row{display:flex;justify-content:space-between;font-size:11px;color:#4b5563;}
+.demo-note{font-size:11px;color:#374151;text-align:center;margin-top:10px;letter-spacing:0.3px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo">
+    <div class="logo-name">S<span>O</span>ULO</div>
+    <div class="logo-line">this song is literally you</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="pFill" style="width:0%"></div></div>
+
+  <!-- STEP 1 -->
+  <div id="s0" class="screen active">
+    <div class="step-tag">step 1 of 6 · who are you right now</div>
+    <div class="step-title">Pick your character.</div>
+    <div class="step-reassure">No wrong answer. This is just between you and the song.</div>
+    <div class="card-grid" id="g0">
+      <div class="vcard" data-val="overthinker"><div class="vcard-title">The overthinker</div><div class="vcard-sub">quiet outside, chaos inside</div></div>
+      <div class="vcard" data-val="villain"><div class="vcard-title">The villain</div><div class="vcard-sub">done being the nice one</div></div>
+      <div class="vcard" data-val="main character"><div class="vcard-title">The main character</div><div class="vcard-sub">living the arc</div></div>
+      <div class="vcard" data-val="soft one"><div class="vcard-title">The soft one</div><div class="vcard-sub">feels everything deeply</div></div>
+      <div class="vcard" data-val="unbothered"><div class="vcard-title">The unbothered one</div><div class="vcard-sub">moved on before you noticed</div></div>
+      <div class="vcard" data-val="grinder"><div class="vcard-title">The grinder</div><div class="vcard-sub">no sleep, no excuses</div></div>
+      <div class="vcard" data-val="hopeless romantic"><div class="vcard-title">The hopeless romantic</div><div class="vcard-sub">still believes</div></div>
+      <div class="vcard" data-val="glow up"><div class="vcard-title">The glow up</div><div class="vcard-sub">quietly becoming dangerous</div></div>
+    </div>
+    <button class="btn-next" id="b0" onclick="next(0)" disabled>Next</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="s1" class="screen">
+    <div class="step-tag">step 2 of 6 · what's happening</div>
+    <div class="step-title">What's your current plot?</div>
+    <div class="step-reassure">The messy part. That's where the best songs come from.</div>
+    <div class="card-grid" id="g1">
+      <div class="vcard" data-val="situationship"><div class="vcard-title">Situationship</div><div class="vcard-sub">undefined and unresolved</div></div>
+      <div class="vcard" data-val="breakup"><div class="vcard-title">Breakup</div><div class="vcard-sub">processing the aftermath</div></div>
+      <div class="vcard" data-val="new chapter"><div class="vcard-title">New chapter</div><div class="vcard-sub">leaving the old life behind</div></div>
+      <div class="vcard" data-val="late night spiral"><div class="vcard-title">Late night spiral</div><div class="vcard-sub">can't stop thinking</div></div>
+      <div class="vcard" data-val="pressure season"><div class="vcard-title">Pressure season</div><div class="vcard-sub">exams, career, everything at once</div></div>
+      <div class="vcard" data-val="glow up era"><div class="vcard-title">Glow up era</div><div class="vcard-sub">becoming who I was meant to be</div></div>
+      <div class="vcard" data-val="moving on"><div class="vcard-title">Moving on</div><div class="vcard-sub">slowly but actually doing it</div></div>
+      <div class="vcard" data-val="family tension"><div class="vcard-title">Family tension</div><div class="vcard-sub">love them, but it's complicated</div></div>
+    </div>
+    <button class="btn-next" id="b1" onclick="next(1)" disabled>Next</button>
+    <button class="btn-back" onclick="prev(1)">Back</button>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="s2" class="screen">
+    <div class="step-tag">step 3 of 6 · what you need from this song</div>
+    <div class="step-title">What should this song do to you?</div>
+    <div class="step-reassure">Every feeling is valid here. Pick the one that's most true right now.</div>
+    <div class="card-grid" id="g2">
+      <div class="vcard" data-val="make me cry"><div class="vcard-title">Make me cry</div><div class="vcard-sub">I need the release</div></div>
+      <div class="vcard" data-val="hype me up"><div class="vcard-title">Hype me up</div><div class="vcard-sub">I need to feel unstoppable</div></div>
+      <div class="vcard" data-val="help me heal"><div class="vcard-title">Help me heal</div><div class="vcard-sub">soft and steady</div></div>
+      <div class="vcard" data-val="validate anger"><div class="vcard-title">Validate my anger</div><div class="vcard-sub">say what I can't</div></div>
+      <div class="vcard" data-val="feel seen"><div class="vcard-title">Make me feel seen</div><div class="vcard-sub">like someone finally gets it</div></div>
+      <div class="vcard" data-val="give confidence"><div class="vcard-title">Give me confidence</div><div class="vcard-sub">remind me who I am</div></div>
+    </div>
+    <button class="btn-next" id="b2" onclick="next(2)" disabled>Next</button>
+    <button class="btn-back" onclick="prev(2)">Back</button>
+  </div>
+
+  <!-- STEP 4 -->
+  <div id="s3" class="screen">
+    <div class="step-tag">step 4 of 6 · energy and sound</div>
+    <div class="step-title">Pick your sound.</div>
+    <div class="step-reassure">Your genre, your rules.</div>
+    <div class="card-grid" id="g3">
+      <div class="vcard" data-val="lo-fi"><div class="vcard-title">Lo-fi</div><div class="vcard-sub">chill, late night, hazy</div></div>
+      <div class="vcard" data-val="rap"><div class="vcard-title">Rap / Hip-hop</div><div class="vcard-sub">bars, beat, real talk</div></div>
+      <div class="vcard" data-val="indie"><div class="vcard-title">Indie / Alternative</div><div class="vcard-sub">raw, emotional, unique</div></div>
+      <div class="vcard" data-val="edm"><div class="vcard-title">EDM / Electronic</div><div class="vcard-sub">drop, build, release</div></div>
+      <div class="vcard" data-val="sad pop"><div class="vcard-title">Sad pop</div><div class="vcard-sub">catchy but it hurts</div></div>
+      <div class="vcard" data-val="rnb"><div class="vcard-title">R&amp;B / Soul</div><div class="vcard-sub">smooth, deep, feeling</div></div>
+      <div class="vcard" data-val="bollywood"><div class="vcard-title">Bollywood pop</div><div class="vcard-sub">dramatic, cinematic</div></div>
+      <div class="vcard" data-val="hinglish trap"><div class="vcard-title">Hinglish trap</div><div class="vcard-sub">desi bars, global sound</div></div>
+    </div>
+    <div class="slider-section">
+      <div class="slider-top"><span>chill</span><span>energy level</span><span>hype</span></div>
+      <input type="range" min="1" max="10" value="5" id="eSlider" step="1" oninput="updateE(this.value)">
+      <div class="slider-val" id="eLabel">balanced · 5/10</div>
+    </div>
+    <button class="btn-next" id="b3" onclick="next(3)" disabled>Next</button>
+    <button class="btn-back" onclick="prev(3)">Back</button>
+  </div>
+
+  <!-- STEP 5 -->
+  <div id="s4" class="screen">
+    <div class="step-tag">step 5 of 6 · language and voice</div>
+    <div class="step-title">How should it sound?</div>
+    <div class="step-reassure">Language is identity. Pick what feels most you.</div>
+    <div style="margin-bottom:1rem;">
+      <div style="font-size:10px;letter-spacing:2px;color:#4b5563;text-transform:uppercase;margin-bottom:8px;">language</div>
+      <div class="card-grid three" id="g4a">
+        <div class="vcard" data-val="english"><div class="vcard-title">English</div></div>
+        <div class="vcard" data-val="hinglish"><div class="vcard-title">Hinglish</div><div class="vcard-sub">Hindi + English mixed</div></div>
+        <div class="vcard" data-val="hindi"><div class="vcard-title">Hindi</div></div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.5rem;">
+      <div style="font-size:10px;letter-spacing:2px;color:#4b5563;text-transform:uppercase;margin-bottom:8px;">voice</div>
+      <div class="card-grid" id="g4b">
+        <div class="vcard" data-val="female"><div class="vcard-title">Female voice</div></div>
+        <div class="vcard" data-val="male"><div class="vcard-title">Male voice</div></div>
+        <div class="vcard" data-val="neutral"><div class="vcard-title">Gender-neutral</div></div>
+        <div class="vcard" data-val="beat"><div class="vcard-title">Beat only</div><div class="vcard-sub">no vocals</div></div>
+      </div>
+    </div>
+    <button class="btn-next" id="b4" onclick="next(4)" disabled>Next</button>
+    <button class="btn-back" onclick="prev(4)">Back</button>
+  </div>
+
+  <!-- STEP 6 -->
+  <div id="s5" class="screen">
+    <div class="step-tag">step 6 of 6 · one last thing</div>
+    <div class="step-title">How do you want to feel after?</div>
+    <div class="step-reassure">This is the ending of your song. You choose how it goes.</div>
+    <div class="card-grid" id="g5">
+      <div class="vcard" data-val="catharsis"><div class="vcard-title">Catharsis</div><div class="vcard-sub">emptied out, in a good way</div></div>
+      <div class="vcard" data-val="empowered"><div class="vcard-title">Empowered</div><div class="vcard-sub">ready to take on everything</div></div>
+      <div class="vcard" data-val="nostalgic"><div class="vcard-title">Nostalgic</div><div class="vcard-sub">bittersweet and beautiful</div></div>
+      <div class="vcard" data-val="peaceful"><div class="vcard-title">Peaceful</div><div class="vcard-sub">like it's all going to be okay</div></div>
+      <div class="vcard" data-val="fired up"><div class="vcard-title">Fired up</div><div class="vcard-sub">dangerous energy, let's go</div></div>
+      <div class="vcard" data-val="seen"><div class="vcard-title">Seen</div><div class="vcard-sub">like someone finally understood me</div></div>
+    </div>
+    <button class="btn-next" id="b5" onclick="startGenerate()" disabled>Generate my song</button>
+    <button class="btn-back" onclick="prev(5)">Back</button>
+  </div>
+
+  <!-- GENERATING -->
+  <div id="sGen" class="screen">
+    <div class="gen-screen">
+      <div class="gen-rings">
+        <div class="gen-ring gen-ring-1"></div>
+        <div class="gen-ring gen-ring-2"></div>
+        <div class="gen-ring gen-ring-3"></div>
+      </div>
+      <div class="gen-title" id="gTitle">Tuning your soul...</div>
+      <div class="gen-sub" id="gSub">something real is being made</div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="sResult" class="screen">
+    <div class="result-hero">
+      <div class="hero-glow"></div>
+      <div class="song-badge">your song</div>
+      <div class="song-title" id="r-title"></div>
+      <div class="song-genre" id="r-genre"></div>
+      <div class="identity-pill" id="r-bio"></div>
+      <div class="tags" id="r-tags"></div>
+      <div class="vibes" id="r-vibes"></div>
+    </div>
+
+    <!-- PLAYER -->
+    <div class="player-card">
+      <div class="player-glow"></div>
+      <div class="player-top">
+        <div class="player-info">
+          <div class="player-song" id="r-player-title"></div>
+          <div class="player-genre" id="r-player-genre"></div>
+        </div>
+      </div>
+      <div class="vocal-profile">
+        <div class="vocal-dot"></div>
+        <div class="vocal-label" id="r-vocal"></div>
+      </div>
+      <div class="play-btn-wrap">
+        <button class="play-btn" id="playBtn" onclick="togglePlay()">
+          <div class="play-btn-ring"></div>
+          <div class="play-btn-ring2"></div>
+          <div id="playIcon" class="play-icon"></div>
+        </button>
+      </div>
+      <div class="progress-track" id="progressTrack" onclick="seekTo(event)">
+        <div class="progress-played" id="progressPlayed"></div>
+        <div class="progress-thumb" id="progressThumb"></div>
+      </div>
+      <div class="time-row">
+        <span id="timeElapsed">0:00</span>
+        <span id="r-duration">3:42</span>
+      </div>
+      <div class="demo-note">Demo mode · full AI vocal generation coming soon</div>
+      <audio id="audioEl" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" preload="none"></audio>
+    </div>
+
+    <div class="section-box">
+      <div class="section-label">verse</div>
+      <div class="section-text" id="r-verse"></div>
+    </div>
+    <div class="section-box">
+      <div class="section-label">chorus</div>
+      <div class="section-text" id="r-chorus"></div>
+    </div>
+    <div class="section-box">
+      <div class="section-label">production notes</div>
+      <div class="section-text" id="r-prod"></div>
+    </div>
+
+    <div class="section-gap"></div>
+
+    <!-- IDENTITY CARD -->
+    <div class="identity-card">
+      <div class="ic-accent"></div>
+      <div class="ic-accent2"></div>
+      <div class="ic-top-bar">
+        <div class="ic-brand">SOULO</div>
+        <div class="ic-stamp">this song is me</div>
+      </div>
+      <div class="ic-divider"></div>
+      <div class="ic-song-title" id="ic-title"></div>
+      <div class="ic-genre" id="ic-genre"></div>
+      <div class="ic-bio" id="ic-bio"></div>
+      <div class="ic-tags" id="ic-tags"></div>
+      <div class="ic-stats" id="ic-stats"></div>
+      <div class="ic-footer">
+        <div class="ic-footer-brand">soulo.app</div>
+        <div class="ic-footer-dot"></div>
+        <div class="ic-footer-brand">generated just for you</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="restart()">Make another song</button>
+    <button class="btn-ghost" onclick="alert('Phase 2 coming soon — real AI generation!')">Coming soon: real AI generation</button>
+  </div>
+</div>
+
+<script>
+const st={char:'',plot:'',need:'',genre:'',energy:5,lang:'',voice:'',ending:''};
+const allScreens=['s0','s1','s2','s3','s4','s5','sGen','sResult'];
+
+// ─── 7 DYNAMIC SCENARIOS ───────────────────────────────────────────────
+const SONGS = {
+
+  raat_ke_musafir: {
+    title:'Raat Ke Musafir',
+    genre:'Hinglish Lo-fi · melancholic drift · 72 BPM',
+    bio:'"This is your 3am companion when the thoughts won\'t stop"',
+    tags:['overthinking','late night','soft sad','lo-fi soul'],
+    vibes:[{pct:55,name:'longing'},{pct:28,name:'drift'},{pct:17,name:'hope'}],
+    playerGenre:'Hinglish Lo-fi · 72 BPM · 3:18',
+    vocal:'Vocal Profile: Humanized Female (Soft / Lo-fi Whisper)',
+    duration:'3:18', demoSecs:198,
+    verse:`Raat ke iss sheher mein, main akela hoon
+Khayalon ki galiyaan, inhe khelo hoon
+The ceiling knows my name by now
+I've rewritten every conversation, somehow
+
+Chai thand ho gayi, phone mein teri photo
+Socha reply karoon, phir reh gaya solo
+Clock says 3am but my mind says let's go again
+Ye loop kabhi khatam nahi hota, yaar`,
+    chorus:`Raat ke musafir, kahin nahi jaata
+Andheron mein bhi tera chehra aata
+Overthinking is my cardio tonight
+But somewhere in the silence — I'll be alright`,
+    prod:`A single acoustic guitar loop, slightly detuned, layered with vinyl crackle and soft rain ambience. The vocals sit low in the mix — intimate, like someone thinking out loud at 3am. No real drop — just a gentle swell at the chorus that feels like the weight lifting slightly before settling back down. 72 BPM, intentionally slow enough to feel like time has stopped.`
+  },
+
+  toofan: {
+    title:'Toofan',
+    genre:'Hinglish Rap · hard-hitting hustle · 140 BPM',
+    bio:'"This is your pre-game anthem when you\'re about to take over"',
+    tags:['hustle mode','villain arc','full send','Hinglish rap'],
+    vibes:[{pct:60,name:'fire'},{pct:25,name:'focus'},{pct:15,name:'rage'}],
+    playerGenre:'Hinglish Rap · 140 BPM · 2:58',
+    vocal:'Vocal Profile: Humanized Male (Raw / Aggressive Rap)',
+    duration:'2:58', demoSecs:178,
+    verse:`Main tha kahan, ab dekh kahan hoon main
+Khud se lad ke, khud ka champion hoon main
+They counted me out, counted the wrong one
+Ye toofan abhi shuru hua hai, done is done
+
+Late nights, no lights, just the grind and the goal
+Har baar girke, phir se khada hua solo
+Blood sweat tears — yaar sab kuch diya hai
+Ab toh sirf jeena nahi — jeena siya hai`,
+    chorus:`Toofan hoon main, rokna mushkil hai
+Har ek sapna ab possible hai
+I came from nothing, now watch me rise
+Aa raha hoon main — kholo apni eyes`,
+    prod:`Hard 808 bass with punchy snares at 140 BPM — built for headphone listening at full volume. The intro drops with a single distorted sitar hit before the trap kick comes in. Aggressive vocal delivery, double-tracked for power. A horn stab marks the chorus drop. Production is deliberately raw and unpolished — the roughness is the point. This is not a studio song. This is a warzone.`
+  },
+
+  naya_safar: {
+    title:'Naya Safar',
+    genre:'Hinglish EDM · emotional drop · 128 BPM',
+    bio:'"This is your anthem for every ending that was actually a beginning"',
+    tags:['new chapter','soft but rising','dancefloor catharsis','Hinglish EDM'],
+    vibes:[{pct:42,name:'release'},{pct:35,name:'hope'},{pct:23,name:'fire'}],
+    playerGenre:'Hinglish EDM · 128 BPM · 3:42',
+    vocal:'Vocal Profile: Humanized Female (Soulful / EDM Mix)',
+    duration:'3:42', demoSecs:222,
+    verse:`Raat bhar socha, subah tak roya
+Purani baatein, sab kuch khoya
+But something in me said — ab aur nahi
+Ye andhera mera nahi
+
+I packed my feelings in a single breath
+Left the version of me that was scared of death
+Naya rasta, naya mausam aa gaya
+Dil ne finally haan bol diya`,
+    chorus:`Main chal pada hoon, wapas nahi aana
+Ye naya safar, naya thikana
+Drop it like the past never owned me
+Rise up — this is my story`,
+    prod:`Opens with sparse piano and a single female vocal — raw, almost whispered. The beat drops at the chorus into a euphoric EDM build: layered synths, punchy 128 BPM kick, and a rising filter sweep that mirrors the letting go arc. The final drop strips everything back to just vocals and bass — the silence hits harder than the sound.`
+  },
+
+  sitara: {
+    title:'Sitara',
+    genre:'Hinglish R&B · slow burn · 88 BPM',
+    bio:'"This is your song for loving someone who doesn\'t know you exist"',
+    tags:['situationship','soft love','unspoken','R&B soul'],
+    vibes:[{pct:48,name:'longing'},{pct:32,name:'soft'},{pct:20,name:'ache'}],
+    playerGenre:'Hinglish R&B · 88 BPM · 3:55',
+    vocal:'Vocal Profile: Humanized Female (Warm / R&B Soul)',
+    duration:'3:55', demoSecs:235,
+    verse:`Tu aata hai nazron ke saamne
+Bina kuch kahe, bina kuch bole
+Your laugh is a song I didn't write
+But I've memorized every note by tonight
+
+Hum baat karte hain, hum milte hain
+But between the lines — kya hum samajhte hain?
+I keep the screenshots like they're evidence
+That this thing between us actually makes sense`,
+    chorus:`Sitara ho tum, door bahut ho
+Par main dekhta hoon, roz naya hoon
+Maybe I'm a fool for reading into things
+But God — the way you smile when our eyes meet`,
+    prod:`Warm Rhodes chords with a soft bassline at 88 BPM. The production is minimal — space is the instrument. A gentle finger-snap rhythm, reverb-drenched vocals, and a whispered adlib layer that feels like a second voice inside your head. The bridge strips down to just voice and a single sustained chord. Built for earphones, late night, repeat.`
+  },
+
+  villain_waqt: {
+    title:'Villain Ka Waqt',
+    genre:'Dark Hinglish Pop · cinematic revenge · 110 BPM',
+    bio:'"This is your theme song for the era where you stopped being nice"',
+    tags:['villain arc','glow up','done caring','dark pop'],
+    vibes:[{pct:50,name:'power'},{pct:30,name:'cold'},{pct:20,name:'free'}],
+    playerGenre:'Dark Hinglish Pop · 110 BPM · 3:25',
+    vocal:'Vocal Profile: Humanized Female (Cold / Cinematic)',
+    duration:'3:25', demoSecs:205,
+    verse:`Main woh thi jo sab ki sunta thi
+Ab main woh hoon jo khud se kehta hoon — enough
+You mistook my silence for weakness
+Watch what happens when I stop being sweet
+
+Unlearn the apologies, unlearn the small
+Ye naya version mera — sabse tall
+Villain nahi hoon main, bas seedha hoon ab
+Jo tumse zyada mujhe chahiye — woh sab`,
+    chorus:`Villain ka waqt aa gaya
+Main khud ke liye jeena seekh gaya
+No more shrinking, no more waiting in line
+This era? This one is entirely mine`,
+    prod:`Cinematic strings meet a hard electronic snare. The opening is silent except for a single piano note — then the bass drops hard at the first chorus. 110 BPM with a dark, deliberate groove. Vocal processing is ice-cold: close-miked, no reverb, no warmth. Every word lands like a full stop. This is not a breakup song. This is a coronation.`
+  },
+
+  ghar_waapsi: {
+    title:'Ghar Waapsi',
+    genre:'Indie folk-pop · bittersweet · 95 BPM',
+    bio:'"This is your song for missing someone you can\'t go back to"',
+    tags:['nostalgia','family feels','bittersweet','indie folk'],
+    vibes:[{pct:45,name:'nostalgia'},{pct:35,name:'warmth'},{pct:20,name:'ache'}],
+    playerGenre:'Indie Folk-Pop · 95 BPM · 4:02',
+    vocal:'Vocal Profile: Humanized Male (Warm / Indie Folk)',
+    duration:'4:02', demoSecs:242,
+    verse:`Purana ghar woh mitti ki khushboo
+Aaj bhi aati hai sapne mein wohi
+The kitchen sounds, the arguments at dinner
+I didn't know those were the good days then
+
+Photos on the wall, all frozen in time
+Everyone looks younger, everyone looks fine
+Ab sab badal gaya, sab aage badh gaye
+Lekin kuch rishte dil mein hi reh gaye`,
+    chorus:`Ghar waapsi ho nahi sakti
+Lekin yaadein kahin jaati nahi
+I carry every room inside my chest
+Home was never walls — home was rest`,
+    prod:`Acoustic guitar picked, not strummed — intimate and close. A cello enters softly at the second verse, barely audible. The chorus opens up with a full band: tambourine, upright bass, layered harmonies. At 95 BPM, the tempo feels like a heartbeat. The final verse strips back to just voice and guitar — the way a memory strips back to just the feeling.`
+  },
+
+  glowup_anthem: {
+    title:'Noor',
+    genre:'Bollywood-pop fusion · triumphant rise · 118 BPM',
+    bio:'"This is your song for the version of you that finally arrived"',
+    tags:['glow up era','self love','arriving','Bollywood pop'],
+    vibes:[{pct:50,name:'triumph'},{pct:30,name:'softness'},{pct:20,name:'joy'}],
+    playerGenre:'Bollywood Pop Fusion · 118 BPM · 3:50',
+    vocal:'Vocal Profile: Humanized Female (Bright / Bollywood Pop)',
+    duration:'3:50', demoSecs:230,
+    verse:`Aaine mein dekha toh pehchana nahi
+Kaun hai yeh — itni roshan, itni sahi?
+Bruises healed into something like wings
+I stopped waiting for someone to save me from things
+
+Main woh nahi rahi jo darr ke jiti thi
+Ab har subah apne liye hi jiti hoon main
+The glow up wasn't the skin or the clothes
+It was the morning I decided — enough, here I go`,
+    chorus:`Noor hoon main, ab koi shak nahi
+Apni kahani ka hero hoon main
+I was always the one — just took time to see
+The best thing that happened to me — was me`,
+    prod:`Opens with a sweeping orchestral hit that immediately gives way to a modern Bollywood pop production: tabla-influenced percussion, bright synth pads, and a soaring female vocal. 118 BPM — danceable but not aggressive. The chorus is designed to feel like a movie moment: full strings, massive reverb, the kind of sound you'd hear when the protagonist finally wins. Pure joy, engineered.`
+  }
+
+};
+
+// ─── SCENARIO MATCHING ENGINE ─────────────────────────────────────────
+function pickSong(){
+  const g = st.genre;   // lo-fi | rap | edm | hinglish trap | sad pop | rnb | bollywood | indie
+  const c = st.char;    // overthinker | villain | main character | soft one | unbothered | grinder | hopeless romantic | glow up
+  const p = st.plot;    // situationship | breakup | new chapter | late night spiral | pressure season | glow up era | moving on | family tension
+  const n = st.need;    // make me cry | hype me up | help me heal | validate anger | feel seen | give confidence
+  const e = st.energy;  // 1-10
+  const end = st.ending; // catharsis | empowered | nostalgic | peaceful | fired up | seen
+
+  // 1. RAAT KE MUSAFIR — sad + lofi OR overthinker + late night
+  if((g==='lo-fi') && (e<=5 || c==='overthinker' || n==='make me cry' || p==='late night spiral'))
+    return SONGS.raat_ke_musafir;
+
+  // 2. TOOFAN — hype + rap/edm/hinglish trap OR grinder/villain + high energy
+  if((g==='rap'||g==='edm'||g==='hinglish trap') && (e>=6 || n==='hype me up' || c==='grinder' || c==='villain' || end==='fired up' || end==='empowered'))
+    return SONGS.toofan;
+
+  // 3. SITARA — situationship OR hopeless romantic OR rnb
+  if(p==='situationship' || c==='hopeless romantic' || g==='rnb')
+    return SONGS.sitara;
+
+  // 4. VILLAIN KA WAQT — villain arc OR validate anger OR moving on with high energy
+  if(c==='villain' || n==='validate anger' || (p==='moving on' && e>=6))
+    return SONGS.villain_waqt;
+
+  // 5. GHAR WAAPSI — family tension OR nostalgic OR indie
+  if(p==='family tension' || end==='nostalgic' || g==='indie')
+    return SONGS.ghar_waapsi;
+
+  // 6. NOOR — glow up era OR give confidence OR bollywood OR empowered ending
+  if(p==='glow up era' || c==='glow up' || n==='give confidence' || g==='bollywood' || end==='empowered')
+    return SONGS.glowup_anthem;
+
+  // 7. DEFAULT — NAYA SAFAR (new chapter, anything else)
+  return SONGS.naya_safar;
+}
+
+// ─── RENDER RESULT ────────────────────────────────────────────────────
+function renderResult(song){
+  document.getElementById('r-title').textContent = song.title;
+  document.getElementById('r-genre').textContent = song.genre;
+  document.getElementById('r-bio').textContent = song.bio;
+  document.getElementById('r-tags').innerHTML = song.tags.map(t=>`<div class="tag">${t}</div>`).join('');
+  document.getElementById('r-vibes').innerHTML = song.vibes.map(v=>`<div class="vibe-pill"><div class="vibe-pct">${v.pct}%</div><div class="vibe-name">${v.name}</div></div>`).join('');
+  document.getElementById('r-player-title').textContent = song.title;
+  document.getElementById('r-player-genre').textContent = song.playerGenre;
+  document.getElementById('r-vocal').textContent = song.vocal;
+  document.getElementById('r-duration').textContent = song.duration;
+  document.getElementById('r-verse').textContent = song.verse;
+  document.getElementById('r-chorus').textContent = song.chorus;
+  document.getElementById('r-prod').textContent = song.prod;
+  document.getElementById('ic-title').textContent = song.title;
+  document.getElementById('ic-genre').textContent = song.genre;
+  document.getElementById('ic-bio').textContent = song.bio;
+  document.getElementById('ic-tags').innerHTML = song.tags.map(t=>`<div class="ic-tag">${t}</div>`).join('');
+  document.getElementById('ic-stats').innerHTML = song.vibes.map(v=>`<div class="ic-stat"><div class="ic-stat-pct">${v.pct}%</div><div class="ic-stat-name">${v.name}</div></div>`).join('');
+  DEMO_TOTAL_DYNAMIC = song.demoSecs;
+}
+
+function showScreen(id){
+  allScreens.forEach(s=>{const el=document.getElementById(s);if(el)el.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  const idx=allScreens.indexOf(id);
+  document.getElementById('pFill').style.width=(Math.min(idx,6)/6*100)+'%';
+  window.scrollTo(0,0);
+}
+
+function setupGroup(gid,key,btnId,cb){
+  document.querySelectorAll('#'+gid+' .vcard').forEach(c=>{
+    c.addEventListener('click',()=>{
+      document.querySelectorAll('#'+gid+' .vcard').forEach(x=>x.classList.remove('selected'));
+      c.classList.add('selected');
+      st[key]=c.dataset.val;
+      if(cb)cb();
+      else{const b=document.getElementById(btnId);if(b)b.disabled=false;}
+    });
+  });
+}
+
+function checkS4(){const b=document.getElementById('b4');if(b)b.disabled=!(st.lang&&st.voice);}
+
+function updateE(v){
+  st.energy=parseInt(v);
+  const labs=['','barely breathing','almost gone','soft vibes','lowkey chill','balanced','picking up','building','near full send','full send','absolutely feral'];
+  document.getElementById('eLabel').textContent=labs[v]+' · '+v+'/10';
+  if(st.genre){const b=document.getElementById('b3');if(b)b.disabled=false;}
+}
+
+function next(from){showScreen('s'+(from+1));}
+function prev(from){showScreen('s'+(from-1));}
+
+const genLines=[
+  ['Tuning your soul...','something real is being made'],
+  ['Finding your frequency...','matching your energy to the beat'],
+  ['Writing your story in music...','the drop is coming'],
+  ['Almost ready...','this one is going to hit different'],
+];
+
+let DEMO_TOTAL_DYNAMIC=222;
+let playing=false;
+let demoInterval=null;
+let demoSecs=0;
+
+function startGenerate(){
+  // reset player
+  demoSecs=0; playing=false; clearInterval(demoInterval);
+  const pp=document.getElementById('progressPlayed'); if(pp)pp.style.width='0%';
+  const ptt=document.getElementById('progressThumb'); if(ptt)ptt.style.left='0%';
+  const te=document.getElementById('timeElapsed'); if(te)te.textContent='0:00';
+  const pi=document.getElementById('playIcon'); if(pi){pi.className='play-icon';}
+
+  showScreen('sGen');
+  let i=0;
+  document.getElementById('gTitle').textContent=genLines[0][0];
+  document.getElementById('gSub').textContent=genLines[0][1];
+  const iv=setInterval(()=>{
+    i++;
+    if(i<genLines.length){
+      document.getElementById('gTitle').textContent=genLines[i][0];
+      document.getElementById('gSub').textContent=genLines[i][1];
+    }
+  },1200);
+  setTimeout(()=>{
+    clearInterval(iv);
+    document.getElementById('pFill').style.width='100%';
+    const song=pickSong();
+    renderResult(song);
+    showScreen('sResult');
+  },5000);
+}
+
+function restart(){
+  Object.keys(st).forEach(k=>{st[k]=k==='energy'?5:'';});
+  document.querySelectorAll('.vcard').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('eSlider').value=5;
+  document.getElementById('eLabel').textContent='balanced · 5/10';
+  ['b0','b1','b2','b3','b4','b5'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=true;});
+  demoSecs=0; playing=false; clearInterval(demoInterval);
+  showScreen('s0');
+}
+
+function togglePlay(){
+  const audio=document.getElementById('audioEl');
+  if(!playing){
+    playing=true;
+    const icon=document.getElementById('playIcon');
+    if(icon) icon.outerHTML='<div id="playIcon" class="pause-icon"><div class="pause-bar"></div><div class="pause-bar"></div></div>';
+    try{ audio.play().catch(()=>{}); }catch(e){}
+    demoInterval=setInterval(()=>{
+      demoSecs++;
+      if(demoSecs>=DEMO_TOTAL_DYNAMIC){demoSecs=DEMO_TOTAL_DYNAMIC;clearInterval(demoInterval);resetPlayer();return;}
+      updateProgress();
+    },1000);
+  } else {
+    resetPlayer();
+    try{ audio.pause(); }catch(e){}
+  }
+}
+
+function resetPlayer(){
+  playing=false;
+  clearInterval(demoInterval);
+  const icon=document.getElementById('playIcon');
+  if(icon) icon.outerHTML='<div id="playIcon" class="play-icon"></div>';
+}
+
+function updateProgress(){
+  const pct=(demoSecs/DEMO_TOTAL_DYNAMIC)*100;
+  const p=document.getElementById('progressPlayed');
+  const t=document.getElementById('progressThumb');
+  const el=document.getElementById('timeElapsed');
+  if(p) p.style.width=pct+'%';
+  if(t) t.style.left=pct+'%';
+  if(el){const m=Math.floor(demoSecs/60);const s=demoSecs%60;el.textContent=m+':'+(s<10?'0':'')+s;}
+}
+
+function seekTo(e){
+  const track=document.getElementById('progressTrack');
+  const rect=track.getBoundingClientRect();
+  const pct=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+  demoSecs=Math.floor(pct*DEMO_TOTAL_DYNAMIC);
+  updateProgress();
+  try{const audio=document.getElementById('audioEl');if(audio.duration)audio.currentTime=pct*audio.duration;}catch(e){}
+}
+
+setupGroup('g0','char','b0');
+setupGroup('g1','plot','b1');
+setupGroup('g2','need','b2');
+setupGroup('g3','genre','b3',()=>{if(st.genre){const b=document.getElementById('b3');if(b)b.disabled=false;}});
+setupGroup('g4a','lang','b4',checkS4);
+setupGroup('g4b','voice','b4',checkS4);
+setupGroup('g5','ending','b5');
+showScreen('s0');
+</script>
+</body>
+</html>
